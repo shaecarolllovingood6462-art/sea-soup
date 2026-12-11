@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>바다거북스프: 기밀 사건 파일 (CONFIDENTIAL CASE FILES)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #0B0E14;
+      --bg-surface: #141923;
+      --bg-elevated: #1A212E;
+      --gold-antique: #D4AF37;
+      --gold-light: #F3E5AB;
+      --crimson-seal: #B91C1C;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(212, 175, 55, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(185, 28, 28, 0.07) 0%, transparent 45%),
+        linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 30px 30px, 30px 30px;
+      color: #F1F5F9;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-serif-kr { font-family: 'Noto Serif KR', serif; }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+
+    /* 기밀 수사 서류 카드 */
+    .dossier-card {
+      background: linear-gradient(180deg, rgba(26, 33, 46, 0.96) 0%, rgba(20, 25, 35, 0.98) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 1.25rem;
+      box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(10px);
+    }
+
+    .dossier-paper {
+      background: #10151F;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-left: 4px solid var(--gold-antique);
+      box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.55);
+      position: relative;
+    }
+
+    /* 기밀 스탬프 */
+    .confidential-stamp {
+      border: 1.5px solid rgba(220, 38, 38, 0.75);
+      color: #FCA5A5;
+      background: rgba(185, 28, 28, 0.14);
+      letter-spacing: 0.12em;
+      transform: rotate(-1.5deg);
+    }
+
+    /* CASE CLOSED 인장 애니메이션 */
+    @keyframes stampSlam {
+      0% { transform: scale(2.8) rotate(-18deg); opacity: 0; }
+      65% { transform: scale(0.92) rotate(-7deg); opacity: 1; }
+      85% { transform: scale(1.04) rotate(-9deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-8deg); opacity: 1; }
+    }
+
+    .case-closed-seal {
+      border: 3px double #EF4444;
+      color: #FCA5A5;
+      background: rgba(153, 27, 27, 0.28);
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.35);
+      animation: stampSlam 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 골드 버튼 */
+    .gold-btn {
+      background: linear-gradient(135deg, #D4AF37 0%, #B48A1E 100%);
+      color: #0B0E14;
+      font-weight: 800;
+      border: 1px solid #FDE68A;
+      border-radius: 0.85rem;
+      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.32);
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .gold-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.45);
+    }
+    .gold-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .gold-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* 다크 버튼 */
+    .dark-btn {
+      background: #1A212E;
+      color: #E2E8F0;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 0.85rem;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .dark-btn:hover:not(:disabled) {
+      background: #232C3D;
+      border-color: var(--gold-antique);
+      color: #FDE68A;
+    }
+    .dark-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      border-color: rgba(148, 163, 184, 0.2);
+    }
+
+    /* 메시지 등장 애니메이션 */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-msg {
+      animation: fadeSlideUp 0.28s ease-out forwards;
+    }
+
+    /* 결정적 단서 글로우 */
+    @keyframes cluePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.45); }
+      50% { box-shadow: 0 0 16px 2px rgba(212, 175, 55, 0.25); }
+    }
+    .clue-glow {
+      animation: cluePulse 2.4s infinite;
+    }
+
+    /* 타이핑 인디케이터 */
+    .dot-pulse {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: #D4AF37;
+      animation: dotBounce 1.2s infinite ease-in-out;
+    }
+    .dot-pulse:nth-child(2) { animation-delay: 0.2s; }
+    .dot-pulse:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes dotBounce {
+      0%, 80%, 100% { transform: scale(0.55); opacity: 0.4; }
+      40% { transform: scale(1.15); opacity: 1; }
+    }
+
+    /* 스크롤바 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0E14; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #D4AF37; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 기밀 기록관 헤더 -->
+  <header class="sticky top-0 z-40 bg-[#141923]/95 border-b border-[#D4AF37]/35 backdrop-blur-md px-4 py-3 shadow-lg">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- 타이틀 & 기밀 배지 -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#0B0E14] border border-[#D4AF37] flex items-center justify-center shadow-[0_0_15px_rgba(212,175,55,0.2)] shrink-0">
+          <svg class="w-6 h-6 text-[#D4AF37]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+            <circle cx="12" cy="11" r="2.5"/>
+            <path d="M12 13.5V16"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h1 class="font-serif-kr text-lg sm:text-xl font-bold text-[#F1F5F9] tracking-tight">
+              바다거북스프: 기밀 사건 파일
+            </h1>
+            <span class="hidden md:inline-block confidential-stamp font-mono-code text-[10px] font-bold px-2 py-0.5 rounded">
+              CONFIDENTIAL CASE FILES
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+            심야 수사 기록실 · 오직 '예 / 아니오' 질문으로 숨겨진 진실을 규명하십시오
+          </p>
+        </div>
+      </div>
+
+      <!-- 우측 컨트롤 (타이머, 사운드 ON/OFF, 교사용 기록관 열쇠) -->
+      <div class="flex items-center gap-2">
+        <div id="timer-badge" class="bg-[#0B0E14] border border-[#D4AF37]/40 px-3 py-1.5 rounded-xl flex items-center gap-2">
+          <span class="font-mono-code text-[10px] text-slate-400 hidden sm:inline">LIMIT</span>
+          <span id="timer-display" class="font-mono-code text-xs sm:text-sm font-bold text-[#FDE68A]">12:00</span>
+        </div>
+
+        <button id="sound-toggle-btn" type="button" onclick="toggleSound()" title="효과음 켜기/끄기" class="dark-btn w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center text-sm">
+          🔊
+        </button>
+
+        <button type="button" onclick="openTeacherModal()" title="교사용 기록관 열쇠 (정답 및 해설)" class="dark-btn px-3 h-9 sm:h-10 flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#FDE68A]">
+          <span>🔑</span>
+          <span class="hidden sm:inline">기록관 열쇠</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 사건 선택 탭 바 (CASE 01 ~ CASE 03) -->
+  <nav class="bg-[#0B0E14]/90 border-b border-slate-800/90 px-4 py-2.5">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-center gap-2.5">
+      <button id="case-tab-0" type="button" onclick="selectCase(0)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition">
+        <span id="case-dot-0" class="font-mono-code">●</span>
+        <span>CASE 01 · 멈춰버린 12시 05분의 서재</span>
+      </button>
+      <button id="case-tab-1" type="button" onclick="selectCase(1)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition">
+        <span id="case-dot-1" class="font-mono-code">○</span>
+        <span>CASE 02 · 설원 위의 두 발자국</span>
+      </button>
+      <button id="case-tab-2" type="button" onclick="selectCase(2)" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition">
+        <span id="case-dot-2" class="font-mono-code">○</span>
+        <span>CASE 03 · 밀실 전시실의 감시자</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 메인 수사 공간 -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- 좌측: 기밀 사건 조서 & 단일 힌트 & 단서 수첩 (5칸) -->
+    <div class="lg:col-span-5 space-y-4">
+      <section class="dossier-card p-5 space-y-4 relative overflow-hidden">
+        <!-- 상단 메타 정보 -->
+        <div class="flex items-center justify-between gap-2">
+          <span id="case-code-label" class="font-mono-code text-xs font-bold px-2.5 py-1 rounded bg-[#D4AF37]/15 text-[#FDE68A] border border-[#D4AF37]/40">
+            CASE FILE #01
+          </span>
+          <span id="question-counter-badge" class="font-mono-code text-xs font-bold px-3 py-1 rounded-full bg-[#0B0E14] text-slate-300 border border-slate-700">
+            질문 00회
+          </span>
+        </div>
+
+        <!-- 해결 시 찍히는 CASE CLOSED 인장 -->
+        <div id="solved-stamp-overlay" class="hidden absolute top-14 right-4 z-20 pointer-events-none">
+          <div class="case-closed-seal font-mono-code font-black text-xs sm:text-sm px-3 py-1 rounded">
+            CASE CLOSED // 해결됨
+          </div>
+        </div>
+
+        <!-- 사건 제목 -->
+        <h2 id="case-title-heading" class="font-serif-kr text-xl sm:text-2xl font-bold text-[#F1F5F9] leading-snug">
+          〈멈춰버린 12시 05분의 서재〉
+        </h2>
+
+        <!-- 사건 상황 본문 -->
+        <div class="dossier-paper rounded-xl p-4 space-y-2">
+          <div class="flex items-center justify-between text-[10px] font-mono-code text-[#D4AF37]">
+            <span>[INCIDENT BRIEFING]</span>
+            <span>HIGH DIFFICULTY</span>
+          </div>
+          <p id="case-story-text" class="font-serif-kr text-sm sm:text-[15px] leading-relaxed text-slate-200">
+            사건 개요
+          </p>
+        </div>
+
+        <!-- 단일 힌트 해금 버튼 (문제당 딱 1개, 질문 10회 이상 시 활성화) -->
+        <div class="space-y-2 pt-1">
+          <button id="single-hint-btn" type="button" onclick="revealSingleHint()" disabled class="dark-btn w-full py-2.5 px-3 text-xs sm:text-sm font-bold flex items-center justify-center gap-2">
+            <span id="single-hint-btn-label">🔒 질문 10회 달성 시 쉬운 힌트 1회 해금 (10회 남음)</span>
+          </button>
+
+          <div id="single-hint-box" class="hidden bg-[#0B0E14] border border-[#D4AF37]/50 rounded-xl p-3.5 text-xs sm:text-sm text-[#FDE68A] leading-relaxed animate-msg">
+            <!-- 해금된 힌트 내용 -->
+          </div>
+        </div>
+
+        <!-- 정답 외치기 버튼 -->
+        <button type="button" onclick="openGuessModal()" class="gold-btn w-full py-3.5 text-sm sm:text-base flex items-center justify-center gap-2">
+          <span>🖋️</span>
+          <span>정답 외치기 (사건 전말 보고)</span>
+        </button>
+      </section>
+
+      <!-- 포착한 결정적 단서 보드 -->
+      <section class="dossier-card p-4 space-y-2.5">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+          <h3 class="font-serif-kr text-sm sm:text-base font-bold text-[#FDE68A] flex items-center gap-1.5">
+            <span>🕯️</span>
+            <span>사실 확인('예') 기록 노트</span>
+          </h3>
+          <span id="clue-badge-count" class="font-mono-code text-xs text-slate-400">0건</span>
+        </div>
+        <div id="captured-clues-container" class="space-y-2 max-h-40 overflow-y-auto pr-1">
+          <p class="text-xs text-slate-500 bg-[#0B0E14]/70 p-3 rounded-xl border border-dashed border-slate-700 text-center">
+            기록관으로부터 '⭕ 예.' 판정을 받은 질문이 자동 정리됩니다.
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <!-- 우측: 미스터리 기록관 심문 채팅창 (추천 질문 칩 없음 - 7칸) -->
+    <div class="lg:col-span-7 dossier-card flex flex-col h-[540px] sm:h-[600px] overflow-hidden">
+      <!-- 채팅창 상단 바 -->
+      <div class="bg-[#10151F] border-b border-[#D4AF37]/30 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-[#D4AF37]/15 border border-[#D4AF37]/50 flex items-center justify-center text-base">
+            🦉
+          </div>
+          <div>
+            <div class="font-serif-kr text-sm sm:text-base font-bold text-[#F1F5F9]">미스터리 기록관 (The Archivist)</div>
+            <div class="text-[11px] text-slate-400">스스로 추리한 '예 / 아니오' 닫힌 질문을 직접 입력하십시오</div>
+          </div>
+        </div>
+        <span class="font-mono-code text-[10px] font-bold px-2.5 py-1 rounded bg-emerald-950/90 text-emerald-300 border border-emerald-700/60">
+          ARCHIVE ONLINE
+        </span>
+      </div>
+
+      <!-- 메시지 로그 영역 -->
+      <div id="chat-messages-box" class="flex-1 overflow-y-auto p-4 space-y-3.5 bg-[#0B0E14]/75">
+        <!-- 메시지 동적 렌더링 -->
+      </div>
+
+      <!-- 질문 입력 폼 (추천 칩 완전 제거됨) -->
+      <form id="ask-form" onsubmit="handleUserQuestion(event)" class="p-3.5 bg-[#141923] border-t border-[#D4AF37]/30 flex gap-2">
+        <input
+          type="text"
+          id="user-question-input"
+          autocomplete="off"
+          placeholder="예/아니오로 답할 수 있는 질문을 직접 입력하세요..."
+          class="flex-1 bg-[#0B0E14] text-[#F1F5F9] placeholder-slate-500 px-4 py-3 rounded-xl border border-slate-700 focus:border-[#D4AF37] focus:outline-none text-sm sm:text-base"
+        />
+        <button type="submit" id="ask-submit-btn" class="gold-btn px-5 py-3 text-sm whitespace-nowrap flex items-center gap-1.5">
+          <span>질문</span>
+          <span>↵</span>
+        </button>
+      </form>
+    </div>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 모달 1: 정답 외치기 (서술형 추리 제출 모달)                           -->
+  <!-- ===================================================================== -->
+  <div id="guess-modal" class="fixed inset-0 bg-black/75 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="dossier-card max-w-lg w-full p-6 space-y-4 animate-msg">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="font-serif-kr text-xl font-bold text-[#FDE68A] flex items-center gap-2">
+          <span>🖋️</span>
+          <span>사건 전말 보고서 제출</span>
+        </h3>
+        <button type="button" onclick="closeGuessModal()" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        지금까지 수집한 증거와 논리를 종합하여 <strong class="text-[#FDE68A]">왜 이런 기묘한 일이 일어났는지</strong> 사건의 숨겨진 진실을 서술하십시오.
+      </p>
+
+      <textarea
+        id="guess-textarea"
+        rows="4"
+        placeholder="사건의 숨겨진 진실을 구체적으로 작성하세요..."
+        class="w-full bg-[#0B0E14] text-[#F1F5F9] placeholder-slate-500 p-3.5 rounded-xl border border-slate-700 focus:border-[#D4AF37] focus:outline-none text-sm leading-relaxed"
+      ></textarea>
+
+      <!-- 오답 시 피드백 영역 -->
+      <div id="guess-feedback-box" class="hidden bg-rose-950/50 border border-rose-700/70 rounded-xl p-3.5 text-xs sm:text-sm text-rose-200 space-y-1 animate-msg">
+        <div class="font-bold text-rose-300">⚠️ 보고서 반려 — 추리가 아직 불완전합니다</div>
+        <p id="guess-feedback-text" class="leading-relaxed"></p>
+      </div>
+
+      <div class="flex gap-2.5 pt-1">
+        <button type="button" onclick="closeGuessModal()" class="dark-btn flex-1 py-3 text-xs sm:text-sm font-bold">
+          계속 심문하기
+        </button>
+        <button type="button" id="grade-guess-btn" onclick="evaluateUserGuess()" class="gold-btn flex-2 px-6 py-3 text-sm">
+          진실 검증 요청
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 모달 2: 사건 종결 축하 모달 (CASE CLOSED)                             -->
+  <!-- ===================================================================== -->
+  <div id="solved-modal" class="fixed inset-0 bg-black/80 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="dossier-card max-w-lg w-full p-6 sm:p-7 text-center space-y-5 animate-msg border-[#D4AF37]">
+      <div class="inline-block case-closed-seal font-mono-code font-black text-sm px-4 py-1.5 rounded">
+        CASE CLOSED // 사건 종결
+      </div>
+
+      <h3 id="solved-modal-title" class="font-serif-kr text-2xl font-bold text-[#F1F5F9]">
+        사건의 진실을 완벽히 규명했습니다!
+      </h3>
+
+      <div class="dossier-paper rounded-xl p-4 text-left space-y-1.5">
+        <div class="font-mono-code text-[11px] text-[#D4AF37] font-bold">[OFFICIAL TRUTH // 공식 사건 전말]</div>
+        <p id="solved-modal-truth" class="font-serif-kr text-sm leading-relaxed text-slate-200"></p>
+      </div>
+
+      <p id="solved-modal-stats" class="font-mono-code text-xs text-slate-400">
+        총 심문 횟수: 00회
+      </p>
+
+      <button type="button" id="next-case-btn" onclick="proceedNextCase()" class="gold-btn w-full py-3.5 text-sm sm:text-base">
+        다음 기밀 사건 열람하기 →
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 모달 3: 교사용 기록관 열쇠 (비밀번호 1234)                            -->
+  <!-- ===================================================================== -->
+  <div id="teacher-modal" class="fixed inset-0 bg-black/80 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="dossier-card max-w-2xl w-full p-6 space-y-4 max-h-[88vh] overflow-y-auto animate-msg">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="font-serif-kr text-lg sm:text-xl font-bold text-[#FDE68A] flex items-center gap-2">
+          <span>🔑</span>
+          <span>교사용 기밀 기록관 열쇠 (전체 정답 및 유도 질문)</span>
+        </h3>
+        <button type="button" onclick="closeTeacherModal()" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
+      </div>
+
+      <!-- 비밀번호 인증 화면 -->
+      <div id="teacher-lock-view" class="py-6 text-center space-y-4">
+        <p class="text-sm text-slate-300">학생 스포일러 방지를 위해 비밀번호를 입력하십시오. (기본값: <span class="font-mono-code text-[#FDE68A]">1234</span>)</p>
+        <div class="flex justify-center gap-2 max-w-xs mx-auto">
+          <input
+            type="password"
+            id="teacher-pw-field"
+            maxlength="10"
+            placeholder="비밀번호 입력"
+            onkeydown="if(event.key==='Enter') unlockTeacherView()"
+            class="w-full bg-[#0B0E14] text-white px-4 py-2.5 rounded-xl border border-slate-700 focus:border-[#D4AF37] focus:outline-none text-center font-mono-code tracking-widest"
+          />
+          <button type="button" onclick="unlockTeacherView()" class="gold-btn px-5 py-2.5 text-sm whitespace-nowrap">해제</button>
+        </div>
+        <p id="teacher-pw-msg" class="hidden text-xs text-rose-400 font-bold">비밀번호가 일치하지 않습니다.</p>
+      </div>
+
+      <!-- 인증 후 표시되는 3사건 정답 및 수업 팁 -->
+      <div id="teacher-unlocked-view" class="hidden space-y-4 text-left">
+        <div class="bg-[#0B0E14] border border-[#D4AF37]/30 rounded-xl p-3.5 text-xs text-slate-300 space-y-1">
+          <div class="font-bold text-[#FDE68A]">📋 45분 수업 운영 안내</div>
+          <p>• 기록관은 스포일러 없이 오직 <strong class="text-white">'⭕ 예.' / '❌ 아니오.' / '❓ 상관없습니다.'</strong>로만 짧게 판정합니다.</p>
+          <p>• 각 사건당 <strong class="text-white">질문 10회</strong>를 넘기면 좌측 상단의 <strong class="text-white">쉬운 핵심 힌트 1개</strong>가 해금됩니다.</p>
+        </div>
+        <div id="teacher-answer-cards" class="space-y-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 고난도 3사건 데이터 및 엄격한 YES / NO 팩트 시트 (챗봇 오류 방지용)
+    // =========================================================================
+    const CASE_FILES = [
+      {
+        id: 0,
+        code: 'CASE FILE #01',
+        title: '〈멈춰버린 12시 05분의 서재〉',
+        story: '밤 12시 05분, 한 저택의 서재에서 정전이 발생하며 벽걸이 시계가 정확히 12시 05분에 멈췄다. 다음 날 아침 조사 결과, 방 안에는 촛불도 손전등도 없었고 창문은 안에서 굳게 잠겨 있었으며, 달빛조차 들어오지 않는 완벽한 암흑 상태였다. 그런데 서재 주인은 정전이 된 직후, 그 칠흑 같은 어둠 속에서 자신이 쓰던 긴 일기를 마지막 줄까지 흔들림 없이 또박또박 마저 쓰고 잠자리에 들었다. 어떻게 불빛 하나 없이 어둠 속에서 반듯하게 글을 쓸 수 있었을까?',
+        truth: '서재 주인은 시각장애인이었기 때문에 점자 일기장(점자판)을 이용해 손끝 감각으로 글을 쓰고 있었고, 방의 불이 켜져 있든 정전이 되든 전혀 상관없이 어둠 속에서도 평소처럼 반듯하게 일기를 마저 쓸 수 있었다.',
+        hint: '서재 주인은 앞을 볼 수 없는 시각장애인이며, 손끝으로 만져서 쓰는 \'점자 일기장\'을 사용했습니다.',
+        yesFacts: [
+          '서재 주인은 시각장애인(앞이 보이지 않는 사람)이다.',
+          '일기는 일반 볼펜이나 연필이 아니라 점자(점자판/점자 일기장)로 작성되었다.',
+          '서재 주인은 손끝의 촉각(감각)을 이용해 글을 썼다.',
+          '정전이 되기 전에도 서재 주인은 앞이 보이지 않았다.',
+          '방 안은 실제로 아무 불빛도 없는 완전한 어둠이었다.'
+        ],
+        noFacts: [
+          '야광 잉크나 야광 종이, 특수 펜을 사용한 것이 아니다.',
+          '스마트폰 화면 불빛이나 다른 전자기기의 빛을 비춘 것이 아니다.',
+          '다른 사람이 대신 일기를 써준 것이 아니다.',
+          '서재 주인이 초능력자이거나 어둠 속에서 눈이 보이는 특수 체질인 것이 아니다.',
+          '정전된 시계가 고장 나서 실제로는 낮이었던 것이 아니다.'
+        ],
+        clueKeywords: ['시각장애', '맹인', '앞이 안 보', '눈이 안 보', '점자', '손끝', '촉각', '보이지 않'],
+        yesKeywords: ['장애', '감각', '손', '어둠', '정전', '혼자', '일기', '사람', '주인'],
+        guidingQuestions: [
+          '서재 주인은 눈으로 종이를 보면서 글을 썼나요? (아니오)',
+          '서재 주인은 시각장애인인가요? (예)',
+          '점자(점자판)를 이용해 손끝 감각으로 일기를 썼나요? (예)'
+        ]
+      },
+      {
+        id: 1,
+        code: 'CASE FILE #02',
+        title: '〈설원 위의 두 발자국〉',
+        story: '밤새 함박눈이 펑펑 내려 온 마을이 하얗게 덮인 새벽, 한 외딴 오두막집 창문 바로 아래 눈밭에서 사람이 서 있던 깊고 선명한 발자국 두 개가 발견되었다. 그런데 창문으로 다가온 발자국도, 창문에서 멀어져 걸어간 발자국도 주변 눈밭 어디에도 전혀 남아 있지 않았다. 날아다니는 초능력자도 아니고 눈을 쓸어낸 흔적도 없는데, 어떻게 발자국 두 개만 남길 수 있었을까?',
+        truth: '그 사람은 눈이 내리기 전부터 이미 창문 아래에 서 있었고, 함박눈이 주변에 수북이 쌓이면서 서 있던 자리에 발자국 두 개가 패였다. 이후 눈이 그치자마자 그 자리에서 바로 창문을 열고 오두막 안으로 들어갔기 때문에 다가온 발자국도, 걸어 나간 발자국도 눈 위에 남지 않았다.',
+        hint: '그 사람은 눈이 내리기 전부터 이미 창문 아래에 서 있었고, 눈이 쌓인 뒤 창문을 열어 집 안으로 들어갔습니다.',
+        yesFacts: [
+          '그 사람은 눈이 내리기 전(눈이 오기 전)에 이미 창문 아래 도착해 서 있었다.',
+          '그 사람이 가만히 서 있는 동안 주변에 함박눈이 쌓여 발자국 모양이 생겼다.',
+          '그 사람은 발자국 자리에서 바로 창문을 열고 오두막 집 안으로 들어갔다.',
+          '창문은 밖에서 열 수 있거나 열려 있어서 창문을 통해 실내로 진입했다.',
+          '발자국의 주인은 평범한 인간이다.'
+        ],
+        noFacts: [
+          '하늘에서 헬리콥터나 낙하산을 타고 내려온 것이 아니다.',
+          '외발뛰기나 물구나무서기, 뒷걸음질로 걸어간 것이 아니다.',
+          '눈을 치우거나 발자국을 지운 것이 아니다.',
+          '발자국을 남긴 뒤 다시 바깥 눈밭을 걸어서 도망간 것이 아니다.',
+          '동물의 발자국이 아니다.'
+        ],
+        clueKeywords: ['눈이 오기 전', '내리기 전', '이미 서 있', '창문으로', '창문을 열', '집 안으로', '오두막 안으로', '안으로 들어'],
+        yesKeywords: ['시간', '순서', '창문', '오두막', '집 안', '실내', '사람', '서 있'],
+        guidingQuestions: [
+          '그 사람은 눈이 내리기 전에 이미 창문 아래에 서 있었나요? (예)',
+          '눈이 쌓인 뒤 바깥 눈밭을 걸어서 다른 곳으로 갔나요? (아니오)',
+          '그 자리에서 바로 창문을 열고 오두막 안으로 들어갔나요? (예)'
+        ]
+      },
+      {
+        id: 2,
+        code: 'CASE FILE #03',
+        title: '〈밀실 전시실의 감시자〉',
+        story: '사방이 벽으로 막혀 있고 오직 정면 출입구 하나만 있는 미술관 보물 전시실. 보안 요원 박 씨는 출입구 바로 앞 의자에 앉아 한순간도 졸거나 한눈을 팔지 않고 정면을 감시했다. 그런데 안쪽 벽의 명화가 감쪽같이 사라졌고 박 씨는 도둑이 드나드는 모습을 전혀 보지 못했다. 어떻게 도둑은 박 씨의 눈앞을 지나가지 않고 그림을 훔쳤을까?',
+        truth: '보안 요원 박 씨는 전시실 안쪽 의자에 앉아 바깥 복도 출입구 쪽을 향해 정면으로 앉아 있었고, 도둑은 폐장 전 이미 전시실 내부에 숨어 있다가 박 씨의 등 뒤에서 그림을 떼어냈기 때문이다(도둑은 아직 전시실 내부에 숨어 있음).',
+        hint: '보안 요원은 전시실 안쪽에서 바깥 출입구 쪽만 바라보고 앉아 있었고, 도둑은 처음부터 요원 등 뒤(전시실 내부)에 숨어 있었습니다.',
+        yesFacts: [
+          '보안 요원 박 씨는 전시실 안쪽에 의자를 놓고 바깥쪽(복도 출입구 방향)을 바라보며 앉아 있었다.',
+          '박 씨의 등 뒤쪽에 명화가 걸린 벽이 있었다.',
+          '도둑은 전시실이 문을 닫기 전(폐장 전) 이미 전시실 내부에 몰래 숨어 있었다.',
+          '도둑은 박 씨의 등 뒤에서 그림을 떼어냈고, 아직 전시실 밖으로 나가지 않은 채 내부에 숨어 있다.',
+          '박 씨는 정말로 졸지 않고 출입구 쪽 정면만 성실하게 감시했다.'
+        ],
+        noFacts: [
+          '박 씨가 그림이 걸린 벽 쪽을 바라보고 앉아 있었던 것이 아니다.',
+          '비밀 통로나 환기구, 창문으로 도둑이 드나든 것이 아니다.',
+          '도둑이 이미 그림을 들고 전시실 밖으로 탈출한 것이 아니다.',
+          '박 씨와 도둑이 한패(공범)인 것이 아니다.',
+          'CCTV 화면을 조작하거나 가짜 그림으로 바꿔치기한 것이 아니다.'
+        ],
+        clueKeywords: ['등 뒤', '바깥쪽', '복도 쪽', '반대 방향', '폐장 전', '미리 숨어', '이미 안', '아직 안', '나가지 않'],
+        yesKeywords: ['방향', '시선', '의자', '위치', '내부', '전시실 안', '숨어', '출입구'],
+        guidingQuestions: [
+          '보안 요원 박 씨는 그림이 있는 전시실 안쪽을 바라보고 있었나요? (아니오 - 바깥 복도 출입구를 바라봄)',
+          '도둑은 폐장 전에 이미 전시실 내부에 숨어 있었나요? (예)',
+          '도둑은 아직 전시실 밖으로 나가지 않고 안에 숨어 있나요? (예)'
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. 상태 변수 및 초기화
+    // =========================================================================
+    let currentCaseIdx = 0;
+    let soundOn = true;
+    let audioCtx = null;
+    let timerSeconds = 12 * 60;
+    let timerInterval = null;
+
+    const states = CASE_FILES.map((c) => ({
+      messages: [
+        {
+          sender: 'archivist',
+          tag: null,
+          text: `수사 기록실에 입장하셨습니다. 🕯️\n${c.title} 조서를 확인하신 뒤, "예" 또는 "아니오"로 판정할 수 있는 질문을 직접 입력해 주십시오.`
+        }
+      ],
+      questionCount: 0,
+      clues: [],
+      solved: false,
+      hintUnlocked: false
+    }));
+
+    // =========================================================================
+    // 3. Web Audio API 타자기/종이/골드 차임벨 효과음
+    // =========================================================================
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('sound-toggle-btn').textContent = soundOn ? '🔊' : '🔇';
+      if (soundOn) playSfx('typewriter');
+    }
+
+    function playSfx(kind) {
+      if (!soundOn) return;
+      try {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+
+        if (kind === 'typewriter') {
+          // 타자기 & 종이 넘김 느낌의 짧은 클릭
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(680, now);
+          osc.frequency.exponentialRampToValueAtTime(190, now + 0.045);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.045);
+        } else if (kind === 'chime') {
+          // 골드 차임벨 (결정적 단서 포착 / 힌트 해금)
+          [587.33, 880, 1174.66].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            const t = now + idx * 0.08;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.15, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + 0.45);
+          });
+        } else if (kind === 'stamp') {
+          // CASE CLOSED 묵직한 도장 타격음 + 화음
+          const thud = audioCtx.createOscillator();
+          const tGain = audioCtx.createGain();
+          thud.type = 'sine';
+          thud.frequency.setValueAtTime(140, now);
+          thud.frequency.exponentialRampToValueAtTime(40, now + 0.16);
+          tGain.gain.setValueAtTime(0.3, now);
+          tGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          thud.connect(tGain);
+          tGain.connect(audioCtx.destination);
+          thud.start(now);
+          thud.stop(now + 0.18);
+
+          [440, 554.37, 659.25, 880].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            const t = now + 0.12 + idx * 0.09;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.14, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + 0.6);
+          });
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 4. 12:00 카운트다운 타이머
+    // =========================================================================
+    function startCaseTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerSeconds = 12 * 60;
+      updateTimerUI();
+
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          updateTimerUI();
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const s = String(timerSeconds % 60).padStart(2, '0');
+      const display = document.getElementById('timer-display');
+      display.textContent = `${m}:${s}`;
+      if (timerSeconds <= 120) {
+        display.className = 'font-mono-code text-xs sm:text-sm font-bold text-rose-400';
+      } else {
+        display.className = 'font-mono-code text-xs sm:text-sm font-bold text-[#FDE68A]';
+      }
+    }
+
+    // =========================================================================
+    // 5. Gemini API 호출 + 정규식 순수 JSON 파싱 + 다중 재시도 (오류 원천 차단)
+    // =========================================================================
+    async function requestGeminiJson(systemPrompt, userText) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: [{ role: 'user', parts: [{ text: userText }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          temperature: 0.2,
+          responseMimeType: 'application/json'
+        }
+      };
+
+      const delays = [800, 1600];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('API_HTTP_ERR');
+
+          const data = await res.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+          if (!jsonMatch) throw new Error('JSON_EXTRACT_ERR');
+
+          const parsed = JSON.parse(jsonMatch[0]);
+          if (parsed && typeof parsed === 'object') {
+            return parsed;
+          }
+          throw new Error('JSON_INVALID');
+        } catch (err) {
+          if (attempt < delays.length) {
+            await new Promise((r) => setTimeout(r, delays[attempt]));
+          } else {
+            return null; // 상위에서 내장 백업 판정 엔진이 즉시 매끄럽게 처리
+          }
+        }
+      }
+      return null;
+    }
+
+    // =========================================================================
+    // 6. 사건 선택 및 화면 렌더링
+    // =========================================================================
+    function selectCase(idx) {
+      playSfx('typewriter');
+      currentCaseIdx = idx;
+      renderCaseTabs();
+      renderCasePanel();
+      startCaseTimer();
+    }
+
+    function renderCaseTabs() {
+      CASE_FILES.forEach((_, idx) => {
+        const btn = document.getElementById(`case-tab-${idx}`);
+        const dot = document.getElementById(`case-dot-${idx}`);
+        const st = states[idx];
+
+        dot.textContent = st.solved ? '✓' : idx === currentCaseIdx ? '●' : '○';
+
+        if (idx === currentCaseIdx) {
+          btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition bg-[#D4AF37] text-[#0B0E14] shadow-[0_0_15px_rgba(212,175,55,0.35)]';
+        } else if (st.solved) {
+          btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition bg-emerald-950/70 text-emerald-300 border border-emerald-700/60';
+        } else {
+          btn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition bg-[#141923] text-slate-300 border border-slate-800 hover:border-[#D4AF37]/50';
+        }
+      });
+    }
+
+    function renderCasePanel() {
+      const c = CASE_FILES[currentCaseIdx];
+      const st = states[currentCaseIdx];
+
+      document.getElementById('case-code-label').textContent = c.code;
+      document.getElementById('case-title-heading').textContent = c.title;
+      document.getElementById('case-story-text').textContent = c.story;
+      document.getElementById('question-counter-badge').textContent = `질문 ${String(st.questionCount).padStart(2, '0')}회`;
+
+      const stamp = document.getElementById('solved-stamp-overlay');
+      if (st.solved) stamp.classList.remove('hidden');
+      else stamp.classList.add('hidden');
+
+      renderSingleHintUI();
+      renderCapturedClues();
+      renderChatMessages();
+    }
+
+    function renderSingleHintUI() {
+      const c = CASE_FILES[currentCaseIdx];
+      const st = states[currentCaseIdx];
+      const btn = document.getElementById('single-hint-btn');
+      const label = document.getElementById('single-hint-btn-label');
+      const box = document.getElementById('single-hint-box');
+
+      if (st.questionCount >= 10 || st.hintUnlocked) {
+        btn.disabled = false;
+        label.textContent = st.hintUnlocked
+          ? '✦ 핵심 힌트 열람 완료 (1 / 1)'
+          : '🔓 질문 10회 달성! 쉬운 힌트 1회 열람하기';
+      } else {
+        btn.disabled = true;
+        label.textContent = `🔒 질문 10회 달성 시 쉬운 힌트 1회 해금 (${10 - st.questionCount}회 남음)`;
+      }
+
+      if (st.hintUnlocked) {
+        box.textContent = `🕯️ 기록관의 핵심 힌트: ${c.hint}`;
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function revealSingleHint() {
+      playSfx('chime');
+      states[currentCaseIdx].hintUnlocked = true;
+      renderSingleHintUI();
+    }
+
+    function renderCapturedClues() {
+      const st = states[currentCaseIdx];
+      const container = document.getElementById('captured-clues-container');
+      document.getElementById('clue-badge-count').textContent = `${st.clues.length}건`;
+
+      if (st.clues.length === 0) {
+        container.innerHTML = `
+          <p class="text-xs text-slate-500 bg-[#0B0E14]/70 p-3 rounded-xl border border-dashed border-slate-700 text-center">
+            기록관으로부터 '⭕ 예.' 판정을 받은 질문이 자동 정리됩니다.
+          </p>
+        `;
+        return;
+      }
+
+      container.innerHTML = '';
+      st.clues.forEach((clue) => {
+        const item = document.createElement('div');
+        item.className = 'bg-[#0B0E14] border border-emerald-700/50 rounded-xl px-3.5 py-2.5 text-xs text-emerald-200 flex items-start gap-2 animate-msg';
+        item.innerHTML = `<span class="text-emerald-400 font-bold">⭕</span><span>${escapeHtml(clue)}</span>`;
+        container.appendChild(item);
+      });
+    }
+
+    function renderChatMessages() {
+      const box = document.getElementById('chat-messages-box');
+      const st = states[currentCaseIdx];
+      box.innerHTML = '';
+
+      st.messages.forEach((m) => {
+        const row = document.createElement('div');
+        row.className = m.sender === 'user' ? 'flex justify-end animate-msg' : 'flex justify-start animate-msg';
+
+        if (m.sender === 'user') {
+          row.innerHTML = `
+            <div class="max-w-[82%] bg-[#1E293B] border border-[#D4AF37]/45 rounded-2xl rounded-tr-xs px-4 py-2.5 shadow-md">
+              <div class="font-mono-code text-[10px] text-[#FDE68A] mb-0.5">DETECTIVE // 질문</div>
+              <p class="text-sm text-[#F1F5F9] leading-snug">${escapeHtml(m.text)}</p>
+            </div>
+          `;
+        } else {
+          let verdictStyle = 'text-slate-200 border-slate-700/80 bg-[#141923]';
+          if (m.tag === 'YES') {
+            verdictStyle = 'text-emerald-300 border-emerald-600/70 bg-emerald-950/40 font-bold text-base';
+          } else if (m.tag === 'NO') {
+            verdictStyle = 'text-rose-300 border-rose-700/70 bg-rose-950/40 font-bold text-base';
+          } else if (m.tag === 'IRRELEVANT') {
+            verdictStyle = 'text-slate-300 border-slate-600 bg-slate-900/80 font-bold text-base';
+          } else if (m.tag === 'OPEN') {
+            verdictStyle = 'text-amber-300 border-amber-600/70 bg-amber-950/40 font-medium text-sm';
+          }
+
+          row.innerHTML = `
+            <div class="max-w-[86%] border ${verdictStyle} rounded-2xl rounded-tl-xs px-4 py-2.5 shadow-md">
+              <div class="font-mono-code text-[10px] text-slate-400 mb-0.5">ARCHIVIST // 판정</div>
+              <p class="leading-relaxed whitespace-pre-line">${escapeHtml(m.text)}</p>
+            </div>
+          `;
+        }
+        box.appendChild(row);
+      });
+
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function showTypingBubble() {
+      const box = document.getElementById('chat-messages-box');
+      const div = document.createElement('div');
+      div.id = 'typing-bubble';
+      div.className = 'flex justify-start animate-msg';
+      div.innerHTML = `
+        <div class="bg-[#141923] border border-slate-700 rounded-2xl rounded-tl-xs px-4 py-3 flex items-center gap-2">
+          <span class="font-mono-code text-xs text-slate-400">기록관 대조 중</span>
+          <span class="dot-pulse"></span>
+          <span class="dot-pulse"></span>
+          <span class="dot-pulse"></span>
+        </div>
+      `;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function hideTypingBubble() {
+      const el = document.getElementById('typing-bubble');
+      if (el) el.remove();
+    }
+
+    // =========================================================================
+    // 7. 사용자 질문 처리 (군더더기 없는 단답 판정 + 내장 백업 판정 엔진)
+    // =========================================================================
+    async function handleUserQuestion(e) {
+      e.preventDefault();
+      const input = document.getElementById('user-question-input');
+      const btn = document.getElementById('ask-submit-btn');
+      const q = input.value.trim();
+      if (!q) return;
+
+      playSfx('typewriter');
+      input.value = '';
+      input.disabled = true;
+      btn.disabled = true;
+
+      const c = CASE_FILES[currentCaseIdx];
+      const st = states[currentCaseIdx];
+
+      st.messages.push({ sender: 'user', text: q });
+      renderChatMessages();
+      showTypingBubble();
+
+      const systemPrompt = `당신은 바다거북스프 추리 게임의 냉철한 '미스터리 기록관'입니다.
+학생이 쉽게 정답을 눈치채지 못하도록 어떤 추가 설명, 힌트, 칭찬, 부연 문장도 절대 덧붙이지 말고 오직 정해진 단답형 판정만 내리십시오.
+
+[사건 개요]
+${c.story}
+
+[사건의 공식 진실]
+${c.truth}
+
+[반드시 'YES'로 판정해야 할 팩트 목록]
+${c.yesFacts.map((f, i) => `${i + 1}. ${f}`).join('\n')}
+
+[반드시 'NO'로 판정해야 할 팩트 목록]
+${c.noFacts.map((f, i) => `${i + 1}. ${f}`).join('\n')}
+
+[엄격한 판정 규칙]
+1. 학생의 질문이 "예" 또는 "아니오"로 답할 수 없는 의문사 질문("왜", "무엇", "누구", "어떻게", "어디서", "힌트")이라면 tag를 "OPEN"으로 반환하십시오.
+2. 위 YES 팩트 목록 또는 공식 진실의 내용과 논리적으로 일치하면(핵심 원인을 찌른 질문 포함) tag를 "YES"로 반환하십시오.
+3. 위 NO 팩트 목록 또는 공식 진실과 모순되면 tag를 "NO"로 반환하십시오.
+4. 사건의 진실 규명과 전혀 관계없는 질문이면 tag를 "IRRELEVANT"로 반환하십시오.
+5. 어떠한 경우에도 부연 설명 문장을 생성하지 말고 아래 JSON만 출력하십시오:
+{"tag": "YES" | "NO" | "IRRELEVANT" | "OPEN"}`;
+
+      const aiData = await requestGeminiJson(systemPrompt, `학생 질문: "${q}"`);
+      hideTypingBubble();
+
+      const validTags = ['YES', 'NO', 'IRRELEVANT', 'OPEN'];
+      const finalTag =
+        aiData && validTags.includes(aiData.tag)
+          ? aiData.tag
+          : backupJudgeTag(q, c);
+
+      const VERDICT_TEXT = {
+        YES: '⭕ 예.',
+        NO: '❌ 아니오.',
+        IRRELEVANT: '❓ 상관없습니다.',
+        OPEN: '⚠️ 예 또는 아니오로 답할 수 있는 질문을 해주세요.'
+      };
+
+      if (finalTag !== 'OPEN') {
+        st.questionCount++;
+        document.getElementById('question-counter-badge').textContent = `질문 ${String(st.questionCount).padStart(2, '0')}회`;
+        renderSingleHintUI();
+      }
+
+      if (finalTag === 'YES') {
+        if (!st.clues.includes(q)) {
+          st.clues.push(q);
+          renderCapturedClues();
+        }
+      }
+
+      playSfx('typewriter');
+
+      st.messages.push({
+        sender: 'archivist',
+        tag: finalTag,
+        text: VERDICT_TEXT[finalTag]
+      });
+      renderChatMessages();
+
+      input.disabled = false;
+      btn.disabled = false;
+      input.focus();
+    }
+
+    function backupJudgeTag(q, c) {
+      if (q.includes('왜') || q.includes('무엇') || q.includes('누구') || q.includes('어떻게') || q.includes('힌트')) {
+        return 'OPEN';
+      }
+      if (c.clueKeywords.some((kw) => q.includes(kw)) || c.yesKeywords.some((kw) => q.includes(kw))) {
+        return 'YES';
+      }
+      return 'NO';
+    }
+
+    // =========================================================================
+    // 8. 정답 외치기 및 AI + 백업 채점기
+    // =========================================================================
+    function openGuessModal() {
+      playSfx('typewriter');
+      document.getElementById('guess-textarea').value = '';
+      document.getElementById('guess-feedback-box').classList.add('hidden');
+      const modal = document.getElementById('guess-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('guess-textarea').focus();
+    }
+
+    function closeGuessModal() {
+      playSfx('typewriter');
+      const modal = document.getElementById('guess-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function evaluateUserGuess() {
+      const text = document.getElementById('guess-textarea').value.trim();
+      if (!text) return;
+
+      const btn = document.getElementById('grade-guess-btn');
+      btn.disabled = true;
+      btn.textContent = '기록 대조 중...';
+
+      const c = CASE_FILES[currentCaseIdx];
+      const st = states[currentCaseIdx];
+
+      const systemPrompt = `당신은 중학교 1학년 추리 게임의 공정한 채점관 '미스터리 기록관'입니다.
+[사건 개요] ${c.story}
+[공식 정답] ${c.truth}
+
+학생이 제출한 답안이 공식 정답의 핵심 원인을 파악했는지 판정하세요.
+- 중학생의 문장이 다소 서툴러도 핵심 원리(CASE 01: 시각장애인/점자/촉각으로 글씨 작성, CASE 02: 눈이 내리기 전부터 이미 서 있었고 눈이 그친 뒤 창문을 통해 집 안으로 들어감, CASE 03: 보안 요원이 바깥쪽 출입구를 바라보고 앉아 있었고 도둑은 이미 전시실 안에 숨어 있었음)가 맞으면 correct: true로 인정하세요.
+- 오답이면 정답을 스포일러하지 말고 보완해야 할 방향을 1~2문장으로 조언하세요.
+반드시 JSON으로만 응답하세요: {"correct": boolean, "feedback": "조언 문장"}`;
+
+      const aiGrade = await requestGeminiJson(systemPrompt, `학생 답안: "${text}"`);
+      const isCorrect =
+        aiGrade && typeof aiGrade.correct === 'boolean'
+          ? aiGrade.correct
+          : c.clueKeywords.some((kw) => text.includes(kw));
+
+      const feedbackText =
+        aiGrade && aiGrade.feedback
+          ? aiGrade.feedback
+          : isCorrect
+          ? '핵심 원인을 정확히 규명하셨습니다!'
+          : '아직 사건의 결정적 반전이 빠져 있습니다. 조금 더 질문을 던져 단서를 좁혀보십시오.';
+
+      btn.disabled = false;
+      btn.textContent = '진실 검증 요청';
+
+      if (isCorrect) {
+        closeGuessModal();
+        st.solved = true;
+        renderCaseTabs();
+        renderCasePanel();
+        playSfx('stamp');
+
+        document.getElementById('solved-modal-title').textContent = `${c.title} 해결 완료!`;
+        document.getElementById('solved-modal-truth').textContent = c.truth;
+        document.getElementById('solved-modal-stats').textContent = `총 질문 횟수: ${String(st.questionCount).padStart(2, '0')}회`;
+
+        const nextBtn = document.getElementById('next-case-btn');
+        nextBtn.textContent = currentCaseIdx < 2 ? `CASE 0${currentCaseIdx + 2} 사건 열람하기 →` : '모든 사건 종결! 처음부터 복습하기';
+
+        const solvedModal = document.getElementById('solved-modal');
+        solvedModal.classList.remove('hidden');
+        solvedModal.classList.add('flex');
+      } else {
+        playSfx('typewriter');
+        document.getElementById('guess-feedback-text').textContent = feedbackText;
+        document.getElementById('guess-feedback-box').classList.remove('hidden');
+      }
+    }
+
+    function proceedNextCase() {
+      playSfx('typewriter');
+      const solvedModal = document.getElementById('solved-modal');
+      solvedModal.classList.add('hidden');
+      solvedModal.classList.remove('flex');
+      selectCase(currentCaseIdx < 2 ? currentCaseIdx + 1 : 0);
+    }
+
+    // =========================================================================
+    // 9. 교사용 기록관 열쇠 모달 (비밀번호 '1234')
+    // =========================================================================
+    function openTeacherModal() {
+      playSfx('typewriter');
+      document.getElementById('teacher-pw-field').value = '';
+      document.getElementById('teacher-pw-msg').classList.add('hidden');
+      document.getElementById('teacher-lock-view').classList.remove('hidden');
+      document.getElementById('teacher-unlocked-view').classList.add('hidden');
+
+      const modal = document.getElementById('teacher-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('teacher-pw-field').focus();
+    }
+
+    function closeTeacherModal() {
+      playSfx('typewriter');
+      const modal = document.getElementById('teacher-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function unlockTeacherView() {
+      const pw = document.getElementById('teacher-pw-field').value.trim();
+      if (pw === '1234') {
+        playSfx('chime');
+        document.getElementById('teacher-lock-view').classList.add('hidden');
+        document.getElementById('teacher-unlocked-view').classList.remove('hidden');
+
+        const cardsContainer = document.getElementById('teacher-answer-cards');
+        cardsContainer.innerHTML = '';
+        CASE_FILES.forEach((c, i) => {
+          const card = document.createElement('div');
+          card.className = 'bg-[#10151F] border border-[#D4AF37]/35 rounded-xl p-4 space-y-2 text-xs sm:text-sm';
+          card.innerHTML = `
+            <div class="font-serif-kr font-bold text-[#FDE68A] text-base">CASE 0${i + 1}: ${escapeHtml(c.title)}</div>
+            <div class="bg-[#0B0E14] p-3 rounded-lg border border-slate-800 text-slate-200 leading-relaxed">
+              <strong class="text-[#D4AF37]">[공식 정답]</strong> ${escapeHtml(c.truth)}
+            </div>
+            <div class="text-slate-300">
+              <strong class="text-[#FDE68A]">[핵심 유도 질문 예시]</strong>
+              <ul class="list-disc list-inside text-slate-400 mt-1 space-y-0.5">
+                ${c.guidingQuestions.map((gq) => `<li>${escapeHtml(gq)}</li>`).join('')}
+              </ul>
+            </div>
+          `;
+          cardsContainer.appendChild(card);
+        });
+      } else {
+        playSfx('typewriter');
+        document.getElementById('teacher-pw-msg').classList.remove('hidden');
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // 초기 실행
+    window.addEventListener('DOMContentLoaded', () => {
+      selectCase(0);
+    });
+  </script>
+</body>
+</html>
